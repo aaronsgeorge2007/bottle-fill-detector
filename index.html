@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bottle Fill Detector — Nothing AI</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-logo">BOTTLE FILL DETECTOR<span>.</span>AI</div>
+    <div class="nav-links">
+      <span class="nav-link">Products</span>
+      <span class="nav-link">OS</span>
+      <span class="nav-link">Community</span>
+    </div>
+    <div class="nav-pill">BETA</div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">
+      <div class="dot-row">
+        <div class="dot"></div><div class="dot"></div>
+        <div class="dot off"></div><div class="dot off"></div><div class="dot"></div>
+      </div>
+      <div class="eyebrow-text">Vision · ML · Classification</div>
+      <div class="dot-row">
+        <div class="dot"></div><div class="dot off"></div>
+        <div class="dot off"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+    </div>
+    <h1 class="hero-title">BOTTLE FILL<br><span class="line2">DETECTOR.</span></h1>
+    <p class="hero-sub">On-device AI classifies bottle fill levels in real time. Upload an image or use your camera. No cloud. No data sent anywhere.</p>
+
+    <div class="status-strip">
+      <div class="status-item active"><span class="status-dot live"></span>Model Ready</div>
+      <div class="status-item"><span class="status-dot"></span>5 Classes</div>
+      <div class="status-item"><span class="status-dot"></span>TF.js Engine</div>
+      <div class="status-item"><span class="status-dot"></span>On-Device</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-wrap">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Input</div>
+        <div class="card-tag">SUPERVISED LEARNING</div>
+      </div>
+      <div class="card-body">
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab('upload', this)">
+            <i class="ti ti-upload"></i> Upload
+          </button>
+          <button class="tab" onclick="switchTab('camera', this)">
+            <i class="ti ti-camera"></i> Camera
+          </button>
+        </div>
+
+        <!-- Upload -->
+        <div id="pane-upload" class="pane active">
+          <label class="upload-zone" for="fileInput">
+            <i class="ti ti-scan upload-icon"></i>
+            <div class="uz-title" id="uzTitle">Drop image here</div>
+            <div class="uz-sub">or <span>browse files</span></div>
+            <input type="file" id="fileInput" accept="image/*" onchange="handleFile(event)"/>
+          </label>
+          <img id="preview" alt="Preview"/>
+          <div class="glyph-row" id="glyphRow">
+            <div class="g"></div><div class="g"></div><div class="g"></div><div class="g"></div>
+            <div class="g"></div><div class="g"></div><div class="g"></div><div class="g"></div>
+            <div class="g"></div><div class="g"></div><div class="g"></div><div class="g"></div>
+            <div class="g"></div><div class="g"></div><div class="g"></div><div class="g"></div>
+          </div>
+          <div class="progress" id="progressBar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <button class="btn btn-red" id="predictBtn" style="display:none" onclick="predictUpload()">
+            <i class="ti ti-cpu"></i> Analyse
+          </button>
+        </div>
+
+        <!-- Camera -->
+        <div id="pane-camera" class="pane">
+          <video id="webcam" autoplay playsinline></video>
+          <div class="progress" id="progressBarCam">
+            <div class="progress-fill" id="progressFillCam"></div>
+          </div>
+          <button class="btn btn-red" id="camBtn" onclick="toggleCamera()">
+            <i class="ti ti-player-play"></i> Start Camera
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div class="result-card" id="resultCard">
+      <div class="card-header">
+        <div class="card-title">Detection Result</div>
+        <div class="card-tag" id="rTag">—</div>
+      </div>
+      <div class="result-top">
+        <div class="result-left">
+          <div class="r-label">Fill Level</div>
+          <div class="r-status" id="rStatus">—</div>
+          <div class="r-conf" id="rConf">—</div>
+          <div id="rBadge" class="r-badge" style="display:none"></div>
+        </div>
+        <div class="result-right">
+          <svg width="60" height="100" viewBox="0 0 60 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <clipPath id="bc">
+                <rect id="bcrect" x="10" y="18" width="40" height="68" rx="2"/>
+              </clipPath>
+            </defs>
+            <rect x="22" y="4" width="16" height="14" rx="2" fill="none" stroke="#1f1f1f" stroke-width="1.5"/>
+            <rect x="10" y="16" width="40" height="70" rx="3" fill="#0d0d0d" stroke="#1f1f1f" stroke-width="1.5"/>
+            <rect id="liqFill" x="10" y="86" width="40" height="0" rx="2"
+              fill="#ff3c3c" clip-path="url(#bc)"
+              style="transition: y 0.8s ease, height 0.8s ease, fill 0.5s ease;"/>
+            <rect x="10" y="16" width="40" height="70" rx="3" fill="none" stroke="#2a2a2a" stroke-width="1"/>
+            <line x1="10" y1="51" x2="50" y2="51" stroke="#ffffff06" stroke-width="1"/>
+            <line x1="10" y1="68" x2="50" y2="68" stroke="#ffffff06" stroke-width="1"/>
+            <line x1="10" y1="34" x2="50" y2="34" stroke="#ffffff06" stroke-width="1"/>
+          </svg>
+          <div class="b-pct" id="bPct">—%</div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-cell">
+          <div class="ic-label">Fill</div>
+          <div class="ic-val" id="icFill">—</div>
+        </div>
+        <div class="info-cell">
+          <div class="ic-label">Confidence</div>
+          <div class="ic-val" id="icConf">—</div>
+        </div>
+        <div class="info-cell">
+          <div class="ic-label">Status</div>
+          <div class="ic-val ic-status" id="icStatus">—</div>
+        </div>
+      </div>
+
+      <div class="bars-section" id="barsSection"></div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer-strip">
+    <div class="footer-inner">
+      <div class="f-left">Nothing AI · Bottle Vision · v1.0 · Aaron S George</div>
+      <div class="f-right">
+        <div class="f-dot r"></div>
+        <div class="f-dot"></div>
+        <div class="f-dot"></div>
+        <div class="f-dot r"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
